@@ -153,6 +153,12 @@ func kvCacheTypeFromStr(s string) C.enum_ggml_type {
 		return C.GGML_TYPE_Q8_0
 	case "q4_0":
 		return C.GGML_TYPE_Q4_0
+	case "turbo4_0":
+		return C.GGML_TYPE_Q4_0
+	case "turbo3_0":
+		return C.GGML_TYPE_Q4_0
+	case "turbo2_0":
+		return C.GGML_TYPE_Q4_0
 	default:
 		return C.GGML_TYPE_F16
 	}

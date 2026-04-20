@@ -234,9 +234,26 @@ func NewLlamaServer(systemInfo ml.SystemInfo, gpus []ml.DeviceInfo, modelPath st
 			}
 		}
 
+		// Default to turbo4_0 when no KV cache type is specified
+		if kvct == "" {
+			kvct = "turbo4_0"
+		}
+
 		if kvct != "" {
+			isTurbo := kvct == "turbo4_0" || kvct == "turbo3_0" || kvct == "turbo2_0"
 			if f.KVCacheTypeIsQuantized(kvct) {
-				if flashAttention != ml.FlashAttentionEnabled {
+				if isTurbo {
+					// TurboQuant: auto-enable flash attention
+					if flashAttention != ml.FlashAttentionEnabled {
+						slog.Info("enabling flash attention for TurboQuant KV cache", "type", kvct)
+						flashAttention = ml.FlashAttentionEnabled
+					}
+					if f.SupportsKVCacheType(kvct) {
+						loadRequest.KvCacheType = kvct
+					} else {
+						slog.Warn("unsupported OLLAMA_KV_CACHE_TYPE", "type", kvct)
+					}
+				} else if flashAttention != ml.FlashAttentionEnabled {
 					slog.Warn("OLLAMA_FLASH_ATTENTION must be enabled to use a quantized OLLAMA_KV_CACHE_TYPE", "type", kvct)
 					loadRequest.KvCacheType = ""
 				} else if f.SupportsKVCacheType(kvct) {

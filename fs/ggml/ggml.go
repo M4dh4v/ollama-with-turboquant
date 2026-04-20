@@ -852,7 +852,7 @@ func (f GGML) SupportsKVCacheType(cacheType string) bool {
 		return true
 	}
 
-	return slices.Contains([]string{"q8_0", "q4_0"}, cacheType)
+	return slices.Contains([]string{"q8_0", "q4_0", "turbo4_0", "turbo3_0", "turbo2_0"}, cacheType)
 }
 
 // KVCacheTypeIsQuantized checks if the requested cache type is a quantized type
@@ -913,6 +913,12 @@ func kvCacheBytesPerElement(cacheType string) float64 {
 		return 1 // 1/2 of fp16
 	case "q4_0":
 		return 0.5 // 1/4 of fp16
+	case "turbo4_0":
+		return 0.5625 // 72 bytes per 128 elements = ~0.5625 bytes/elem
+	case "turbo3_0":
+		return 0.375 // 48 bytes per 128 elements = 0.375 bytes/elem
+	case "turbo2_0":
+		return 0.25 // 34 bytes per 128 elements = ~0.266 bytes/elem
 	case "f32":
 		return 4 // f32 (default for recurrent)
 	default:
